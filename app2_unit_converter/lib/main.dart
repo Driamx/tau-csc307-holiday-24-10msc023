@@ -1,93 +1,208 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
-void main() => runApp(const App2());
+void main() {
+  runApp(const SmartUtilityApp());
+}
 
-class App2 extends StatelessWidget {
-  const App2({super.key});
+class SmartUtilityApp extends StatelessWidget {
+  const SmartUtilityApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
+      title: 'Smart Unit & CGPA Calculator',
       debugShowCheckedModeBanner: false,
-      title: 'Converter & CGPA',
       theme: ThemeData(
         useMaterial3: true,
-        colorSchemeSeed: const Color(0xFF3949AB),
-        scaffoldBackgroundColor: const Color(0xFFF4F6FB),
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: const Color(0xFF0F766E),
+          primary: const Color(0xFF0F766E),
+        ),
+        scaffoldBackgroundColor: const Color(0xFFF4F7F9),
       ),
-      home: DefaultTabController(
-        length: 2,
-        child: Scaffold(
-          appBar: AppBar(
-            centerTitle: true,
-            title: const Text(
-              'Unit Converter & CGPA',
-              style: TextStyle(fontWeight: FontWeight.w600),
+      home: const UtilityDashboard(),
+    );
+  }
+}
+
+class UtilityDashboard extends StatefulWidget {
+  const UtilityDashboard({super.key});
+
+  @override
+  State<UtilityDashboard> createState() => _UtilityDashboardState();
+}
+
+class _UtilityDashboardState extends State<UtilityDashboard> {
+  static const Color primaryTeal = Color(0xFF0F766E);
+  static const Color darkSlate = Color(0xFF0F172A);
+  static const Color mutedSlate = Color(0xFF64748B);
+  static const Color borderLight = Color(0xFFE2E8F0);
+
+  int _activeTab = 0; // 0 = Unit Converter, 1 = CGPA Calculator
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.transparent,
+        elevation: 0,
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(color: borderLight, height: 1),
+        ),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: primaryTeal,
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(Icons.calculate_rounded, color: Colors.white, size: 20),
             ),
-            backgroundColor: Colors.white,
-            surfaceTintColor: Colors.white,
-            bottom: const TabBar(
-              indicatorWeight: 3,
-              tabs: [
-                Tab(icon: Icon(Icons.swap_horiz_rounded), text: 'Converter'),
-                Tab(icon: Icon(Icons.school_rounded), text: 'CGPA'),
+            const SizedBox(width: 12),
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Smart Utility Suite',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    color: darkSlate,
+                  ),
+                ),
+                Text(
+                  'Unit Converter & CGPA Calculator',
+                  style: TextStyle(fontSize: 11, color: mutedSlate),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      body: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 820),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Modern Segmented Tab Switcher
+                Container(
+                  padding: const EdgeInsets.all(6),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    borderRadius: BorderRadius.circular(14),
+                    border: Border.all(color: borderLight),
+                  ),
+                  child: Row(
+                    children: [
+                      _tabButton(0, Icons.swap_horiz_rounded, 'Unit Converter'),
+                      const SizedBox(width: 6),
+                      _tabButton(1, Icons.school_rounded, 'CGPA Calculator'),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: 22),
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 220),
+                  child: _activeTab == 0
+                      ? const UnitConverterView(key: ValueKey('unit'))
+                      : const CgpaCalculatorView(key: ValueKey('cgpa')),
+                ),
               ],
             ),
           ),
-         body: Center(
-  child: ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 600),
-    child: const TabBarView(
-      children: [
-        UnitConverterTab(),
-        CgpaCalculatorTab(),
-      ],
-    ),
-  ),
-),
+        ),
+      ),
+    );
+  }
+
+  Widget _tabButton(int index, IconData icon, String label) {
+    final selected = _activeTab == index;
+    return Expanded(
+      child: InkWell(
+        onTap: () => setState(() => _activeTab = index),
+        borderRadius: BorderRadius.circular(10),
+        child: AnimatedContainer(
+          duration: const Duration(milliseconds: 180),
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: selected ? primaryTeal : Colors.transparent,
+            borderRadius: BorderRadius.circular(10),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(
+                icon,
+                size: 18,
+                color: selected ? Colors.white : mutedSlate,
+              ),
+              const SizedBox(width: 8),
+              Text(
+                label,
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: selected ? Colors.white : mutedSlate,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 }
 
-// ---------------- TAB 1: UNIT CONVERTER ----------------
-class UnitConverterTab extends StatefulWidget {
-  const UnitConverterTab({super.key});
+// ======================= TAB 1: UNIT CONVERTER =======================
+class UnitConverterView extends StatefulWidget {
+  const UnitConverterView({super.key});
 
   @override
-  State<UnitConverterTab> createState() => _UnitConverterTabState();
+  State<UnitConverterView> createState() => _UnitConverterViewState();
 }
 
-class _UnitConverterTabState extends State<UnitConverterTab> {
-  final TextEditingController _inputController = TextEditingController();
-  String _category = 'Length';
-  String _fromUnit = 'Meters';
-  String _toUnit = 'Kilometers';
-  String _resultValue = '';
-  String _resultLabel = '';
-  String? _error;
+class _UnitConverterViewState extends State<UnitConverterView> {
+  static const Color primaryTeal = Color(0xFF0F766E);
+  static const Color darkSlate = Color(0xFF0F172A);
+  static const Color mutedSlate = Color(0xFF64748B);
+  static const Color borderLight = Color(0xFFE2E8F0);
 
-  final Map<String, List<String>> _units = {
-    'Length': ['Meters', 'Kilometers', 'Centimeters', 'Feet', 'Miles'],
-    'Weight': ['Kilograms', 'Grams', 'Pounds'],
-    'Temperature': ['Celsius', 'Fahrenheit', 'Kelvin'],
+  String _category = 'Temperature';
+  late String _fromUnit;
+  late String _toUnit;
+  final TextEditingController _inputCtrl = TextEditingController(text: '100');
+
+  final Map<String, List<String>> _unitsByCategory = {
+    'Temperature': ['Celsius (°C)', 'Fahrenheit (°F)', 'Kelvin (K)'],
+    'Length': ['Meters (m)', 'Kilometers (km)', 'Feet (ft)', 'Miles (mi)'],
+    'Weight': ['Kilograms (kg)', 'Grams (g)', 'Pounds (lb)', 'Ounces (oz)'],
   };
 
-  final Map<String, IconData> _categoryIcons = {
-    'Length': Icons.straighten_rounded,
-    'Weight': Icons.monitor_weight_outlined,
-    'Temperature': Icons.thermostat_rounded,
-  };
+  @override
+  void initState() {
+    super.initState();
+    _fromUnit = _unitsByCategory[_category]![0];
+    _toUnit = _unitsByCategory[_category]![1];
+  }
 
-  void _changeCategory(String newCategory) {
+  @override
+  void dispose() {
+    _inputCtrl.dispose();
+    super.dispose();
+  }
+
+  void _selectCategory(String cat) {
     setState(() {
-      _category = newCategory;
-      _fromUnit = _units[newCategory]![0];
-      _toUnit = _units[newCategory]![1];
-      _resultValue = '';
-      _resultLabel = '';
-      _error = null;
+      _category = cat;
+      _fromUnit = _unitsByCategory[cat]![0];
+      _toUnit = _unitsByCategory[cat]![1];
     });
   }
 
@@ -96,561 +211,535 @@ class _UnitConverterTabState extends State<UnitConverterTab> {
       final temp = _fromUnit;
       _fromUnit = _toUnit;
       _toUnit = temp;
-      if (_inputController.text.trim().isNotEmpty) {
-        _convert();
-      }
     });
   }
 
-  void _convert() {
-    final text = _inputController.text.trim();
-    final value = double.tryParse(text);
+  double? _convert(double value) {
+    if (_fromUnit == _toUnit) return value;
 
-    if (value == null) {
-      setState(() {
-        _error = 'Please enter a valid number';
-        _resultValue = '';
-        _resultLabel = '';
-      });
-      return;
+    if (_category == 'Temperature') {
+      double celsius;
+      if (_fromUnit.startsWith('Celsius')) {
+        celsius = value;
+      } else if (_fromUnit.startsWith('Fahrenheit')) {
+        celsius = (value - 32) * 5 / 9;
+      } else {
+        celsius = value - 273.15;
+      }
+      if (_toUnit.startsWith('Celsius')) return celsius;
+      if (_toUnit.startsWith('Fahrenheit')) return (celsius * 9 / 5) + 32;
+      return celsius + 273.15;
     }
-
-    double output = value;
 
     if (_category == 'Length') {
       final toMeters = {
-        'Meters': 1.0,
-        'Kilometers': 1000.0,
-        'Centimeters': 0.01,
-        'Feet': 0.3048,
-        'Miles': 1609.344,
+        'Meters (m)': 1.0,
+        'Kilometers (km)': 1000.0,
+        'Feet (ft)': 0.3048,
+        'Miles (mi)': 1609.344,
       };
-      final meters = value * toMeters[_fromUnit]!;
-      output = meters / toMeters[_toUnit]!;
-    } else if (_category == 'Weight') {
-      final toKg = {
-        'Kilograms': 1.0,
-        'Grams': 0.001,
-        'Pounds': 0.45359237,
-      };
-      final kg = value * toKg[_fromUnit]!;
-      output = kg / toKg[_toUnit]!;
-    } else if (_category == 'Temperature') {
-      double celsius = value;
-      if (_fromUnit == 'Fahrenheit') celsius = (value - 32) * 5 / 9;
-      if (_fromUnit == 'Kelvin') celsius = value - 273.15;
-
-      if (_toUnit == 'Celsius') output = celsius;
-      if (_toUnit == 'Fahrenheit') output = (celsius * 9 / 5) + 32;
-      if (_toUnit == 'Kelvin') output = celsius + 273.15;
+      return (value * toMeters[_fromUnit]!) / toMeters[_toUnit]!;
     }
 
-    setState(() {
-      _error = null;
-      _resultValue = output.toStringAsFixed(4);
-      _resultLabel = '${value.toStringAsFixed(2)} $_fromUnit equals';
-    });
-  }
-
-  @override
-  void dispose() {
-    _inputController.dispose();
-    super.dispose();
+    final toKg = {
+      'Kilograms (kg)': 1.0,
+      'Grams (g)': 0.001,
+      'Pounds (lb)': 0.45359237,
+      'Ounces (oz)': 0.02834952,
+    };
+    return (value * toKg[_fromUnit]!) / toKg[_toUnit]!;
   }
 
   @override
   Widget build(BuildContext context) {
-    final unitList = _units[_category]!;
-    final colorScheme = Theme.of(context).colorScheme;
+    final parsed = double.tryParse(_inputCtrl.text.trim());
+    final result = parsed != null ? _convert(parsed) : null;
+    final units = _unitsByCategory[_category]!;
 
-    return SingleChildScrollView(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            child: Row(
-              children: _units.keys.map((cat) {
-                final selected = _category == cat;
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    avatar: Icon(
-                      _categoryIcons[cat],
-                      size: 18,
-                      color: selected ? colorScheme.onPrimary : colorScheme.primary,
-                    ),
-                    label: Text(cat),
-                    selected: selected,
-                    selectedColor: colorScheme.primary,
-                    labelStyle: TextStyle(
-                      color: selected ? colorScheme.onPrimary : Colors.black87,
-                      fontWeight: FontWeight.w500,
-                    ),
-                    showCheckmark: false,
-                    onSelected: (_) => _changeCategory(cat),
-                  ),
-                );
-              }).toList(),
-            ),
+    return Container(
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: borderLight),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.03),
+            blurRadius: 16,
+            offset: const Offset(0, 6),
           ),
-          const SizedBox(height: 16),
-          Card(
-            elevation: 0,
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(20),
-              side: BorderSide(color: Colors.grey.shade200),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  TextField(
-                    controller: _inputController,
-                    keyboardType: const TextInputType.numberWithOptions(
-                      decimal: true,
-                      signed: true,
-                    ),
-                    style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w600),
-                    decoration: InputDecoration(
-                      labelText: 'Value to convert',
-                      hintText: 'e.g. 100',
-                      errorText: _error,
-                      filled: true,
-                      fillColor: const Color(0xFFF4F6FB),
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(14),
-                        borderSide: BorderSide.none,
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _fromUnit,
-                          decoration: InputDecoration(
-                            labelText: 'From',
-                            filled: true,
-                            fillColor: const Color(0xFFF4F6FB),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                          items: unitList
-                              .map((u) => DropdownMenuItem(value: u, child: Text(u)))
-                              .toList(),
-                          onChanged: (val) => setState(() => _fromUnit = val!),
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 8),
-                        child: IconButton.filledTonal(
-                          onPressed: _swapUnits,
-                          tooltip: 'Swap units',
-                          icon: const Icon(Icons.swap_horiz_rounded),
-                        ),
-                      ),
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _toUnit,
-                          decoration: InputDecoration(
-                            labelText: 'To',
-                            filled: true,
-                            fillColor: const Color(0xFFF4F6FB),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(14),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                          items: unitList
-                              .map((u) => DropdownMenuItem(value: u, child: Text(u)))
-                              .toList(),
-                          onChanged: (val) => setState(() => _toUnit = val!),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 20),
-                  FilledButton.icon(
-                    onPressed: _convert,
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    icon: const Icon(Icons.calculate_rounded),
-                    label: const Text(
-                      'Convert Now',
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
-          const SizedBox(height: 16),
-          if (_resultValue.isNotEmpty)
-            Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  colors: [Color(0xFF3949AB), Color(0xFF5C6BC0)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: Column(
-                children: [
-                  Text(
-                    _resultLabel,
-                    style: const TextStyle(color: Colors.white70, fontSize: 14),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    '$_resultValue $_toUnit',
-                    textAlign: TextAlign.center,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontSize: 28,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
-              ),
-            ),
         ],
       ),
-    );
-  }
-}
-
-// ---------------- TAB 2: CGPA CALCULATOR ----------------
-class CourseItem {
-  final String code;
-  final int units;
-  final String grade;
-  CourseItem({required this.code, required this.units, required this.grade});
-}
-
-class CgpaCalculatorTab extends StatefulWidget {
-  const CgpaCalculatorTab({super.key});
-
-  @override
-  State<CgpaCalculatorTab> createState() => _CgpaCalculatorTabState();
-}
-
-class _CgpaCalculatorTabState extends State<CgpaCalculatorTab> {
-  final _codeController = TextEditingController();
-  final _unitsController = TextEditingController();
-  String _selectedGrade = 'A';
-  String? _formError;
-
-  final Map<String, int> _gradePoints = {
-    'A': 5,
-    'B': 4,
-    'C': 3,
-    'D': 2,
-    'E': 1,
-    'F': 0,
-  };
-
-  final Map<String, Color> _gradeColors = {
-    'A': Colors.green,
-    'B': Colors.blue,
-    'C': Colors.teal,
-    'D': Colors.orange,
-    'E': Colors.deepOrange,
-    'F': Colors.red,
-  };
-
-  final List<CourseItem> _courses = [];
-
-  int get _totalUnits => _courses.fold(0, (sum, c) => sum + c.units);
-
-  double get _cgpa {
-    if (_courses.isEmpty) return 0.0;
-    int totalPoints = 0;
-    for (final c in _courses) {
-      totalPoints += c.units * _gradePoints[c.grade]!;
-    }
-    return _totalUnits == 0 ? 0.0 : totalPoints / _totalUnits;
-  }
-
-  void _addCourse() {
-    final code = _codeController.text.trim().toUpperCase();
-    final units = int.tryParse(_unitsController.text.trim());
-
-    if (code.isEmpty) {
-      setState(() => _formError = 'Enter a course code (e.g. CSC 307)');
-      return;
-    }
-    if (units == null || units <= 0) {
-      setState(() => _formError = 'Enter valid positive credit units');
-      return;
-    }
-
-    setState(() {
-      _formError = null;
-      _courses.add(CourseItem(code: code, units: units, grade: _selectedGrade));
-      _codeController.clear();
-      _unitsController.clear();
-    });
-  }
-
-  @override
-  void dispose() {
-    _codeController.dispose();
-    _unitsController.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
+          // Category Chips
+          Wrap(
+            spacing: 10,
+            runSpacing: 10,
+            children: _unitsByCategory.keys.map((cat) {
+              final selected = cat == _category;
+              return ChoiceChip(
+                label: Text(cat),
+                selected: selected,
+                onSelected: (_) => _selectCategory(cat),
+                selectedColor: const Color(0xFFCCFBF1),
+                backgroundColor: const Color(0xFFF8FAFC),
+                labelStyle: TextStyle(
+                  color: selected ? primaryTeal : mutedSlate,
+                  fontWeight: FontWeight.w600,
+                ),
+                side: BorderSide(
+                  color: selected ? primaryTeal : borderLight,
+                ),
+              );
+            }).toList(),
+          ),
+          const SizedBox(height: 22),
+
+          // Input Value
+          const Text(
+            'Enter Value',
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: mutedSlate),
+          ),
+          const SizedBox(height: 8),
+          TextField(
+            controller: _inputCtrl,
+            keyboardType: const TextInputType.numberWithOptions(decimal: true, signed: true),
+            onChanged: (_) => setState(() {}),
+            style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: darkSlate),
+            decoration: InputDecoration(
+              hintText: '0.00',
+              filled: true,
+              fillColor: const Color(0xFFF8FAFC),
+              contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: borderLight),
+              ),
+              enabledBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: borderLight),
+              ),
+              focusedBorder: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(14),
+                borderSide: const BorderSide(color: primaryTeal, width: 1.5),
+              ),
+            ),
+          ),
+          const SizedBox(height: 18),
+
+          // From -> Swap -> To
+          Row(
+            children: [
+              Expanded(
+                child: _unitDropdown('From', _fromUnit, units, (v) {
+                  if (v != null) setState(() => _fromUnit = v);
+                }),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 22, left: 10, right: 10),
+                child: IconButton.filledTonal(
+                  onPressed: _swapUnits,
+                  style: IconButton.styleFrom(
+                    backgroundColor: const Color(0xFFCCFBF1),
+                    foregroundColor: primaryTeal,
+                  ),
+                  icon: const Icon(Icons.swap_horiz_rounded),
+                ),
+              ),
+              Expanded(
+                child: _unitDropdown('To', _toUnit, units, (v) {
+                  if (v != null) setState(() => _toUnit = v);
+                }),
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
+
+          // Result Hero Banner
           Container(
-            padding: const EdgeInsets.all(20),
+            width: double.infinity,
+            padding: const EdgeInsets.all(24),
             decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(16),
               gradient: const LinearGradient(
-                colors: [Color(0xFF3949AB), Color(0xFF5C6BC0)],
+                colors: [Color(0xFF0F766E), Color(0xFF115E59)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
-              borderRadius: BorderRadius.circular(20),
             ),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'CURRENT CGPA',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 12,
-                        letterSpacing: 1.2,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _cgpa.toStringAsFixed(2),
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 36,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ],
-                ),
-                Row(
-                  children: [
-                    _MiniStat(label: 'Courses', value: '${_courses.length}'),
-                    const SizedBox(width: 16),
-                    _MiniStat(label: 'Units', value: '$_totalUnits'),
-                  ],
-                ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 16),
-          Card(
-            elevation: 0,
-            color: Colors.white,
-            shape: RoundedRectangleBorder(
-              borderRadius: BorderRadius.circular(18),
-              side: BorderSide(color: Colors.grey.shade200),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Column(
-                children: [
-                  Row(
-                    children: [
-                      Expanded(
-                        flex: 2,
-                        child: TextField(
-                          controller: _codeController,
-                          textCapitalization: TextCapitalization.characters,
-                          decoration: InputDecoration(
-                            labelText: 'Course',
-                            hintText: 'CSC 307',
-                            filled: true,
-                            fillColor: const Color(0xFFF4F6FB),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: TextField(
-                          controller: _unitsController,
-                          keyboardType: TextInputType.number,
-                          decoration: InputDecoration(
-                            labelText: 'Units',
-                            hintText: '3',
-                            filled: true,
-                            fillColor: const Color(0xFFF4F6FB),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: DropdownButtonFormField<String>(
-                          initialValue: _selectedGrade,
-                          decoration: InputDecoration(
-                            labelText: 'Grade',
-                            filled: true,
-                            fillColor: const Color(0xFFF4F6FB),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide.none,
-                            ),
-                          ),
-                          items: _gradePoints.keys
-                              .map((g) => DropdownMenuItem(value: g, child: Text(g)))
-                              .toList(),
-                          onChanged: (val) => setState(() => _selectedGrade = val!),
-                        ),
-                      ),
-                    ],
+                const Text(
+                  'CONVERTED RESULT',
+                  style: TextStyle(
+                    color: Colors.white70,
+                    fontSize: 11,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1,
                   ),
-                  if (_formError != null) ...[
-                    const SizedBox(height: 8),
-                    Align(
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        _formError!,
-                        style: const TextStyle(color: Colors.red, fontSize: 13),
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 12),
-                  SizedBox(
-                    width: double.infinity,
-                    child: FilledButton.icon(
-                      onPressed: _addCourse,
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 12),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                      ),
-                      icon: const Icon(Icons.add_rounded),
-                      label: const Text('Add Course'),
-                    ),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  result == null
+                      ? 'Enter a valid number'
+                      : '${result.toStringAsFixed(result.abs() >= 100 ? 2 : 4)} $_toUnit',
+                  style: const TextStyle(
+                    color: Colors.white,
+                    fontSize: 28,
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                if (parsed != null && result != null) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    '$parsed $_fromUnit  =  ${result.toStringAsFixed(2)} $_toUnit',
+                    style: const TextStyle(color: Colors.white70, fontSize: 13),
                   ),
                 ],
-              ),
+              ],
             ),
-          ),
-          const SizedBox(height: 14),
-          Expanded(
-            child: _courses.isEmpty
-                ? Center(
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Icon(Icons.menu_book_rounded, size: 48, color: Colors.grey.shade400),
-                        const SizedBox(height: 8),
-                        Text(
-                          'No courses added yet',
-                          style: TextStyle(color: Colors.grey.shade600),
-                        ),
-                      ],
-                    ),
-                  )
-                : ListView.builder(
-                    itemCount: _courses.length,
-                    itemBuilder: (context, index) {
-                      final c = _courses[index];
-                      final badgeColor = _gradeColors[c.grade]!;
-                      return Card(
-                        elevation: 0,
-                        color: Colors.white,
-                        margin: const EdgeInsets.only(bottom: 8),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                          side: BorderSide(color: Colors.grey.shade200),
-                        ),
-                        child: ListTile(
-                          leading: CircleAvatar(
-                            backgroundColor: badgeColor.withValues(alpha: 0.15),
-                            child: Text(
-                              c.grade,
-                              style: TextStyle(
-                                color: badgeColor,
-                                fontWeight: FontWeight.bold,
-                              ),
-                            ),
-                          ),
-                          title: Text(
-                            c.code,
-                            style: const TextStyle(fontWeight: FontWeight.w600),
-                          ),
-                          subtitle: Text('${c.units} Credit Units'),
-                          trailing: IconButton(
-                            icon: const Icon(Icons.delete_outline_rounded, color: Colors.red),
-                            onPressed: () => setState(() => _courses.removeAt(index)),
-                          ),
-                        ),
-                      );
-                    },
-                  ),
           ),
         ],
       ),
     );
   }
+
+  Widget _unitDropdown(
+    String label,
+    String value,
+    List<String> items,
+    ValueChanged<String?> onChanged,
+  ) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          label,
+          style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: mutedSlate),
+        ),
+        const SizedBox(height: 8),
+        Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(
+            color: const Color(0xFFF8FAFC),
+            borderRadius: BorderRadius.circular(12),
+            border: Border.all(color: borderLight),
+          ),
+          child: DropdownButtonHideUnderline(
+            child: DropdownButton<String>(
+              value: value,
+              isExpanded: true,
+              items: items
+                  .map((u) => DropdownMenuItem(value: u, child: Text(u)))
+                  .toList(),
+              onChanged: onChanged,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
-class _MiniStat extends StatelessWidget {
-  final String label;
-  final String value;
-  const _MiniStat({required this.label, required this.value});
+// ======================= TAB 2: CGPA CALCULATOR =======================
+class CourseRow {
+  final TextEditingController codeCtrl;
+  final TextEditingController unitsCtrl;
+  String grade;
+
+  CourseRow({String code = '', String units = '3', this.grade = 'A'})
+      : codeCtrl = TextEditingController(text: code),
+        unitsCtrl = TextEditingController(text: units);
+
+  void dispose() {
+    codeCtrl.dispose();
+    unitsCtrl.dispose();
+  }
+}
+
+class CgpaCalculatorView extends StatefulWidget {
+  const CgpaCalculatorView({super.key});
+
+  @override
+  State<CgpaCalculatorView> createState() => _CgpaCalculatorViewState();
+}
+
+class _CgpaCalculatorViewState extends State<CgpaCalculatorView> {
+  static const Color primaryTeal = Color(0xFF0F766E);
+  static const Color darkSlate = Color(0xFF0F172A);
+  static const Color mutedSlate = Color(0xFF64748B);
+  static const Color borderLight = Color(0xFFE2E8F0);
+
+  static const Map<String, double> _gradePoints = {
+    'A': 5.0,
+    'B': 4.0,
+    'C': 3.0,
+    'D': 2.0,
+    'E': 1.0,
+    'F': 0.0,
+  };
+
+  final List<CourseRow> _courses = [
+    CourseRow(code: 'CSC 307', units: '3', grade: 'A'),
+    CourseRow(code: 'CSC 301', units: '3', grade: 'A'),
+    CourseRow(code: 'MTH 305', units: '3', grade: 'B'),
+  ];
+
+  @override
+  void dispose() {
+    for (final c in _courses) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  void _addCourse() {
+    setState(() => _courses.add(CourseRow(units: '3', grade: 'A')));
+  }
+
+  void _removeCourse(int index) {
+    if (_courses.length <= 1) return;
+    setState(() {
+      _courses[index].dispose();
+      _courses.removeAt(index);
+    });
+  }
+
+  String _classification(double gpa) {
+    if (gpa >= 4.5) return 'First Class';
+    if (gpa >= 3.5) return 'Second Class Upper';
+    if (gpa >= 2.4) return 'Second Class Lower';
+    if (gpa >= 1.5) return 'Third Class';
+    return 'Pass / Probation';
+  }
 
   @override
   Widget build(BuildContext context) {
+    int totalUnits = 0;
+    double totalPoints = 0;
+
+    for (final row in _courses) {
+      final units = int.tryParse(row.unitsCtrl.text.trim()) ?? 0;
+      final gp = _gradePoints[row.grade] ?? 0;
+      if (units > 0) {
+        totalUnits += units;
+        totalPoints += units * gp;
+      }
+    }
+    final cgpa = totalUnits > 0 ? totalPoints / totalUnits : 0.0;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        // Live CGPA Summary Banner
+        Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(20),
+            gradient: const LinearGradient(
+              colors: [Color(0xFF0F172A), Color(0xFF0F766E)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text(
+                      'CURRENT CGPA (5.0 SCALE)',
+                      style: TextStyle(
+                        color: Colors.white70,
+                        fontSize: 11,
+                        fontWeight: FontWeight.w600,
+                        letterSpacing: 1,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      cgpa.toStringAsFixed(2),
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 40,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.18),
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      child: Text(
+                        _classification(cgpa),
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  _statPill('Total Units', '$totalUnits'),
+                  const SizedBox(height: 10),
+                  _statPill('Quality Points', totalPoints.toStringAsFixed(1)),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+
+        // Courses Card
+        Container(
+          padding: const EdgeInsets.all(20),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(color: borderLight),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  const Text(
+                    'Courses',
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: darkSlate,
+                    ),
+                  ),
+                  FilledButton.icon(
+                    onPressed: _addCourse,
+                    icon: const Icon(Icons.add, size: 18),
+                    label: const Text('Add Course'),
+                    style: FilledButton.styleFrom(
+                      backgroundColor: primaryTeal,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              ...List.generate(_courses.length, (i) {
+                final row = _courses[i];
+                return Padding(
+                  padding: const EdgeInsets.only(bottom: 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        flex: 3,
+                        child: TextField(
+                          controller: row.codeCtrl,
+                          decoration: _fieldDeco('Course Code'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: TextField(
+                          controller: row.unitsCtrl,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                          onChanged: (_) => setState(() {}),
+                          decoration: _fieldDeco('Units'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        flex: 2,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFFF8FAFC),
+                            borderRadius: BorderRadius.circular(10),
+                            border: Border.all(color: borderLight),
+                          ),
+                          child: DropdownButtonHideUnderline(
+                            child: DropdownButton<String>(
+                              value: row.grade,
+                              isExpanded: true,
+                              items: _gradePoints.keys
+                                  .map((g) => DropdownMenuItem(value: g, child: Text(g)))
+                                  .toList(),
+                              onChanged: (val) {
+                                if (val != null) setState(() => row.grade = val);
+                              },
+                            ),
+                          ),
+                        ),
+                      ),
+                      IconButton(
+                        onPressed: _courses.length > 1 ? () => _removeCourse(i) : null,
+                        icon: const Icon(Icons.delete_outline, color: mutedSlate),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _statPill(String label, String value) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.18),
-        borderRadius: BorderRadius.circular(14),
+        color: Colors.white.withOpacity(0.14),
+        borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
+        crossAxisAlignment: CrossAxisAlignment.end,
         children: [
+          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 11)),
           Text(
             value,
             style: const TextStyle(
               color: Colors.white,
-              fontSize: 18,
+              fontSize: 16,
               fontWeight: FontWeight.bold,
             ),
-          ),
-          Text(
-            label,
-            style: const TextStyle(color: Colors.white70, fontSize: 11),
           ),
         ],
       ),
     );
   }
+
+  InputDecoration _fieldDeco(String label) => InputDecoration(
+        labelText: label,
+        filled: true,
+        fillColor: const Color(0xFFF8FAFC),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: borderLight),
+        ),
+        enabledBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: borderLight),
+        ),
+        focusedBorder: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(10),
+          borderSide: const BorderSide(color: primaryTeal),
+        ),
+      );
 }
